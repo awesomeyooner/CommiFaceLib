@@ -126,7 +126,7 @@ StatusedValue<vector<uint8_t>> SerialInterface::receive_bytes(int num_bytes, int
     m_serial_port.Read(read_data, num_bytes, timeout_ms);
     m_serial_port.FlushIOBuffers();
 
-    vector<uint8_t> bytes = ByteConverter::string_to_bytes(read_data);
+    vector<uint8_t> bytes = ByteConverter::to_bytes<string>(read_data);
     StatusCode status = bytes.size() == num_bytes ? StatusCode::OK : StatusCode::FAILED;
 
     return StatusedValue<vector<uint8_t>>(bytes, status);
@@ -134,7 +134,7 @@ StatusedValue<vector<uint8_t>> SerialInterface::receive_bytes(int num_bytes, int
 } // end of "receive_bytes(int, int)"
 
 
-StatusedValue<vector<uint8_t>> SerialInterface::receive_bytes(char delimiter, int timeout_ms)
+StatusedValue<vector<uint8_t>> SerialInterface::receive_until(char delimiter, int timeout_ms)
 {
     // If the user did not specify a timeout then just use the member
     if(timeout_ms == -1)
@@ -147,7 +147,7 @@ StatusedValue<vector<uint8_t>> SerialInterface::receive_bytes(char delimiter, in
     m_serial_port.ReadLine(read_data, delimiter, timeout_ms);
     m_serial_port.FlushIOBuffers();
 
-    vector<uint8_t> bytes = ByteConverter::string_to_bytes(read_data);
+    vector<uint8_t> bytes = ByteConverter::to_bytes<string>(read_data);
 
     // Remove the delimiter
     if(bytes.size() > 0)
@@ -157,10 +157,10 @@ StatusedValue<vector<uint8_t>> SerialInterface::receive_bytes(char delimiter, in
 
     return StatusedValue<vector<uint8_t>>(bytes, status);
 
-} // end of "receive_bytes(char, int)"
+} // end of "receive_until(char, int)"
 
 
-StatusedValue<vector<uint8_t>> SerialInterface::request(uint8_t reg, char delimiter, int timeout_ms)
+StatusedValue<vector<uint8_t>> SerialInterface::request_until(uint8_t reg, char delimiter, int timeout_ms)
 {
     StatusCode write_status = write_packet(reg);
 
@@ -169,7 +169,7 @@ StatusedValue<vector<uint8_t>> SerialInterface::request(uint8_t reg, char delimi
 
     return receive_bytes(delimiter, timeout_ms);
 
-} // end of "request(uint8_t, char = '\n', int = -1)"
+} // end of "request_until(uint8_t, char = '\n', int = -1)"
 
 
 double SerialInterface::block_until(double timeout_seconds)

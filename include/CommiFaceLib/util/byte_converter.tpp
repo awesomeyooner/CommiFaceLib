@@ -7,24 +7,22 @@ using namespace std;
 template <typename T>
 T ByteConverter::from_bytes(const vector<uint8_t>& v_bytes)
 {
-    // Int
-    if constexpr (std::is_same_v<T, int>)
-        return bytes_to_int(v_bytes);
-    // Float
-    else if constexpr (std::is_same_v<T, float>)
-        return bytes_to_float(v_bytes);
-    // Double
-    else if constexpr (std::is_same_v<T, double>)
-        return bytes_to_double(v_bytes);
-    // String
+    // If already bytes
+    // Then just return a copy
+    if constexpr (std::is_same_v<T, vector<uint8_t>>)
+        return std::vector(v_bytes.begin(), v_bytes.end());
     else if constexpr (std::is_same_v<T, string>)
-        return bytes_to_string(v_bytes);
-    // Bytes (just return value since it's already bytes)
-    else if constexpr (std::is_same_v<T, vector<uint8_t>>)
-        return v_bytes;
-    // Everything else
-    else
-        return T{};
+        return string(v_bytes.begin(), v_bytes.end());
+
+    // Check if v_bytes has the same bytes needed to convert T
+    if(v_bytes.size() != sizeof(T))
+        return T();
+
+    T value;
+
+    memcpy(&value, v_bytes.data(), sizeof(T));
+
+    return value;
         
 } // end of "from_bytes(const vector<uint8_t>&)"
 
@@ -32,23 +30,18 @@ T ByteConverter::from_bytes(const vector<uint8_t>& v_bytes)
 template <typename T>
 vector<uint8_t> ByteConverter::to_bytes(T value)
 {
-    // Int
-    if constexpr (std::is_same_v<T, int>)
-        return int_to_bytes(value);
-    // Float
-    else if constexpr (std::is_same_v<T, float>)
-        return float_to_bytes(value);
-    // Double
-    else if constexpr (std::is_same_v<T, double>)
-        return double_to_bytes(value);
-    // String
-    else if constexpr (std::is_same_v<T, string>)
-        return string_to_bytes(value);
-    // Bytes (just return value since it's already bytes)
-    else if constexpr (std::is_same_v<T, vector<uint8_t>>)
+    // If already bytes
+    // Then just return the vector again since it's already bytes
+    if constexpr (std::is_same_v<T, vector<uint8_t>>)
         return value;
-    // Everything else
-    else
-        return {};
+    else if constexpr (std::is_same_v<T, string>)
+        return vector<uint8_t>(value.begin(), value.end());
+
+    vector<uint8_t> bytes(sizeof(T));
+
+    memcpy(bytes.data(), &value, sizeof(T));
+
+    // Return the vector
+    return bytes;
 
 } // end of "to_bytes(T)"

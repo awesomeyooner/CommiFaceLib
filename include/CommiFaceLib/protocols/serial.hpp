@@ -117,7 +117,7 @@ class SerialInterface : public CommunicationInterface
          * @param timeout_ms `int`
          * @return `status_utils::StatusedValue<std::vector<uint8_t>>` 
          */
-        status_utils::StatusedValue<std::vector<uint8_t>> receive_bytes(char delimiter = '\n', int timeout_ms = -1);
+        status_utils::StatusedValue<std::vector<uint8_t>> receive_until(char delimiter = '\n', int timeout_ms = -1);
 
         /**
          * @brief Read bytes from a specific register until the delimiter is reached. The returned vector will not include
@@ -128,7 +128,7 @@ class SerialInterface : public CommunicationInterface
          * @param timeout `int = -1`
          * @return `status_utils::StatusedValue<std::vector<uint8_t>>`
          */
-        status_utils::StatusedValue<std::vector<uint8_t>> request(uint8_t reg, char delimiter = '\n', int timeout = -1);
+        status_utils::StatusedValue<std::vector<uint8_t>> request_until(uint8_t reg, char delimiter = '\n', int timeout = -1);
 
     private:
 

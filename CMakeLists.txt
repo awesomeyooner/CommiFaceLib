@@ -10,8 +10,6 @@ add_library(${PROJECT_NAME}
     # src/i2c/i2c.cpp
     # src/i2c/wire_device.cpp
 
-    src/util/byte_converter.cpp
-
     # libi2c
     lib/libi2c/src/i2c.c
 
@@ -45,6 +43,8 @@ target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 
 # Add the test executables only if this project is at the top level (aka not used with add_subdirectory)
 if(PROJECT_IS_TOP_LEVEL)
+    add_subdirectory(lib/plib)
+    
     add_executable(Test test/test.cpp)
     target_link_libraries(Test PRIVATE 
         ${PROJECT_NAME}
